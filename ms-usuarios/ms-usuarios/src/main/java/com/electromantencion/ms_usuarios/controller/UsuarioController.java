@@ -3,6 +3,8 @@ package com.electromantencion.ms_usuarios.controller;
 
 import com.electromantencion.ms_usuarios.dto.UsuarioRequest;
 import com.electromantencion.ms_usuarios.dto.UsuarioResponse;
+import com.electromantencion.ms_usuarios.dto.LoginRequest;
+import com.electromantencion.ms_usuarios.dto.LoginResponse;
 import com.electromantencion.ms_usuarios.service.UsuarioService;
 
 import jakarta.validation.Valid;
@@ -38,6 +40,19 @@ public class UsuarioController {
     @GetMapping("/rut/{rut}")
     public ResponseEntity<UsuarioResponse> buscarPorRut(@PathVariable String rut) {
         return ResponseEntity.ok(usuarioService.buscarPorRut(rut));
+    }
+
+    // INICIO DE SESION
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> iniciarSesion(
+            @Valid @RequestBody LoginRequest request) {
+
+        LoginResponse respuesta = usuarioService.iniciarSesion(
+                request.rut(),
+                request.contrasena()
+        );
+
+        return ResponseEntity.ok(respuesta);
     }
 
     @PostMapping

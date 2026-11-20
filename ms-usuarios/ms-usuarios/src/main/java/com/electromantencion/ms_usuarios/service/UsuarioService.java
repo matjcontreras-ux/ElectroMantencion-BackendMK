@@ -5,6 +5,7 @@ import com.electromantencion.ms_usuarios.model.Usuario;
 import com.electromantencion.ms_usuarios.repository.UsuarioRepository;
 import com.electromantencion.ms_usuarios.dto.UsuarioRequest;
 import com.electromantencion.ms_usuarios.dto.UsuarioResponse;
+import com.electromantencion.ms_usuarios.dto.LoginResponse;
 
 import org.springframework.stereotype.Service;
 
@@ -43,6 +44,36 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         return convertirAResponse(usuario);
+    }
+
+    // INICIO DE SESION
+    public LoginResponse iniciarSesion(String rut, String contrasena) {
+
+        Usuario usuario = usuarioRepository.findByRut(rut)
+                .orElseThrow(() -> new RuntimeException("Credenciales incorrectas"));
+
+        if (!usuario.isActivo()) {
+            throw new RuntimeException("Usuario inactivo");
+        }
+
+        boolean contrasenaCorrecta = passwordService.verificar(
+                contrasena,
+                usuario.getContrasenaHash()
+        );
+
+        if (!contrasenaCorrecta) {
+            throw new RuntimeException("Credenciales incorrectas");
+        }
+
+        return new LoginResponse(
+                usuario.getId(),
+                usuario.getRut(),
+                usuario.getNombre(),
+                usuario.getCorreo(),
+                usuario.getRol().name(),
+                usuario.getEspecialidad(),
+                usuario.isActivo()
+        );
     }
 
     public UsuarioResponse registrarUsuario(UsuarioRequest request) {
